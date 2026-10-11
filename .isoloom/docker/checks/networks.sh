@@ -43,8 +43,6 @@ _exec() { out=$(sh -c "$1" 2>&1) && { [ -z "$2" ] || printf '%s\n' "$out" | grep
 # _retry SECONDS COMMAND... -> keeps trying every 2s until it passes or the time is up.
 _retry() { _end=$(( $(date +%s) + $1 )); shift; while ! "$@"; do [ "$(date +%s)" -lt "$_end" ] || return 1; sleep 2; done; }
 
-if _retry 600 _http_is 'http://ctfd:8000/' 200; then pass 'CTFd answers'; else fail 'CTFd answers' "expected HTTP 200 from http://ctfd:8000/, got $(_http 'http://ctfd:8000/')"; fi
-
 if _retry 600 _http_is 'http://jenkins-server:8080/login' 200; then pass 'Jenkins answers'; else fail 'Jenkins answers' "expected HTTP 200 from http://jenkins-server:8080/login, got $(_http 'http://jenkins-server:8080/login')"; fi
 
 if _retry 600 _http_is 'http://gitea:3000/' 200; then pass 'Gitea answers'; else fail 'Gitea answers' "expected HTTP 200 from http://gitea:3000/, got $(_http 'http://gitea:3000/')"; fi

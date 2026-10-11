@@ -4,10 +4,16 @@
 # pipeline-based access controls and more) against real Jenkins, Gitea and GitLab pipelines.
 # Source: https://github.com/cider-security-research/cicd-goat, vendored in app/. The machines
 # are upstream's release 1.2.7 images (built by upstream's CI from app/), pinned by digest, as in
-# upstream's docker-compose.yaml; build/ only bakes in that file's environment values.
+# upstream's docker-compose.yaml; build/ only bakes in that file's environment values (and
+# Cheshire Cat's per-player flag). Upstream's CTFd scoreboard machine is left out: its challenges,
+# flags and hints are the lab's objectives (.ctf/objectives.json; export in ctf/ctfd-export.json).
 # `isoloom generate`, then `isoloom up docker`.
 version: 1
 name: cicd-goat
+
+# Given by the CyberCTF launcher: this player's Cheshire Cat flag (the other challenge flags are
+# upstream's, baked in the pinned images). Without it upstream's flag.
+inputs: [CTF_FLAG_CHESHIRE_CAT]
 
 # GitLab's setup runs `terraform init` (provider download) at first start, and the runners pull
 # their job images: the network needs the internet.
@@ -20,6 +26,7 @@ machines:
     services:
       - { port: 8080, name: jenkins, http: true, publish: 8080 }
       - { port: 50000, name: jenkins-agents }
+    inputs: [CTF_FLAG_CHESHIRE_CAT]   # written to flag5.txt by the overlay's entrypoint
     docker:
       build: build/jenkins-server
   jenkins-agent:
@@ -32,11 +39,6 @@ machines:
     services: [{ port: 3000, name: gitea, http: true, publish: 3000 }]
     docker:
       image: cidersecurity/goat-gitea:1.2.7@sha256:c4832d01cae610a5679b3d1bf6daaccf7447700624de0730d821fe64e71b5b3a
-  ctfd:
-    networks: { lab: 13 }
-    services: [{ port: 8000, name: ctfd, http: true, publish: 8000 }]
-    docker:
-      image: cidersecurity/goat-ctfd:1.2.7@sha256:f47accf01bf1781a504cccdbedafbc3cdb46ae1bdd2a9c6e3b135c9a24feaaac
   localstack:
     networks: { lab: 14 }
     services: [{ port: 4566, name: localstack, http: true }]
@@ -76,15 +78,13 @@ machines:
 # Upstream: "it might take up to 5 minutes until the containers configuration process is
 # complete"; GitLab takes longer on a small Docker host.
 checks:
-  - { name: CTFd answers, http: "http://ctfd:8000/", wait: 600 }
   - { name: Jenkins answers, http: "http://jenkins-server:8080/login", wait: 600 }
   - { name: Gitea answers, http: "http://gitea:3000/", wait: 600 }
   - { name: GitLab answers, http: "http://gitlab/users/sign_in", wait: 1500 }
   - checks/goat.sh
 
 message: |
-  CI/CD Goat is starting (allow up to 15 minutes for GitLab). Log in to CTFd at
-  http://localhost:{{ machines.ctfd.services.0.publish }}/ as alice / alice to see the challenges, then hack
-  Jenkins (http://localhost:{{ machines.jenkins-server.services.0.publish }}/, alice / alice),
+  CI/CD Goat is starting (allow up to 15 minutes for GitLab). The challenges are the lab's
+  objectives. Hack Jenkins (http://localhost:{{ machines.jenkins-server.services.0.publish }}/, alice / alice),
   Gitea (http://localhost:{{ machines.gitea.services.0.publish }}/, thealice / thealice) and
   GitLab (http://localhost:{{ machines.gitlab.services.0.publish }}/, alice / ali12345).

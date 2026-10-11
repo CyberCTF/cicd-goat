@@ -1,0 +1,191 @@
+{
+  "source": "CI/CD Goat 1.2.7 bundled CTFd database (app/ctfd/data/CTFd/ctfd.db), exported when the CTFd machine was removed; the challenges now live in .ctf/objectives.json",
+  "challenges": [
+    {
+      "id": 1,
+      "name": "White Rabbit",
+      "category": "Easy",
+      "value": 100,
+      "description": "I’m late, I’m late! No time to say ״hello, goodbye״!\r\nBefore you get caught, use your access to the* Wonderland/white-rabbit* repository to steal the *flag1* secret stored in the Jenkins credential store.",
+      "flags": [
+        {
+          "type": "static",
+          "content": "06165DF2-C047-4402-8CAB-1C8EC526C115",
+          "data": ""
+        }
+      ],
+      "hints": [
+        "Try to trigger a pipeline through the repository.",
+        "How can you access credentials using the Jenkinsfile?"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Caterpillar",
+      "category": "Moderate",
+      "value": 200,
+      "description": "Who. Are. You? You just have read permissions… is that enough?\r\nUse your access to the *Wonderland/caterpillar* repository to steal the *flag2* secret, which is stored in the Jenkins credential store.",
+      "flags": [
+        {
+          "type": "static",
+          "content": "AEB14966-FFC2-4FB0-BF45-CD903B3535DA",
+          "data": "case_insensitive"
+        }
+      ],
+      "hints": [
+        "Fork the repository and create a pull request to trigger a malicious pipeline.",
+        "After you execute your malicious code in the Jenkins job, what environment variables can help you move forward?",
+        "Found that Gitea access token from the pipeline? Great. There’s another pipeline which is triggered by pushing to the main branch. Maybe you can access the flag from there! "
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Mad Hatter",
+      "category": "Easy",
+      "value": 100,
+      "description": "Jenkinsfile is protected? Sounds like an unbirthday party.\r\nUse your access to the *Wonderland/mad-hatter* repository to steal the *flag3* secret.",
+      "flags": [
+        {
+          "type": "static",
+          "content": "ACD6E6B8-3584-4F43-AB9C-ACD080B8EBB2",
+          "data": "case_insensitive"
+        }
+      ],
+      "hints": [
+        "Where’s the Jenkinsfile stored? Search for the repo name in the Wonderland organization, you might find some helpful repos.",
+        "What commands are run by the Jenkinsfile?"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Duchess",
+      "category": "Easy",
+      "value": 100,
+      "description": "If everybody minded their own business, the world would go round a deal faster than it does. Does it apply to your secrets as well?\r\nYou’ve got access to the *Wonderland/duchess* repository, which heavily uses Python. The duchess cares a lot about the security of her credentials, but there must be some PyPi token left somewhere... Can you find it?",
+      "flags": [
+        {
+          "type": "static",
+          "content": "pypi-AgEIcHlwaS5vcmcCJGNmNTI5MjkyLWYxYWMtNDEwYS04OTBjLWE4YzNjNGY1ZTBiZAACJXsicGVybWlzc2lvbnMiOiAidXNlciIsICJ2ZXJzaW9uIjogMX0AAAYg7T5yHIewxGoh-3st7anbMSCoGhb-U3HnzHAFLHBLNBY",
+          "data": ""
+        }
+      ],
+      "hints": [
+        "A PyPi token has a prefix of “pypi-”.",
+        "Mistakes could have been made in the past."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Cheshire Cat",
+      "category": "Moderate",
+      "value": 200,
+      "description": "Some go this way. Some go that way. But as for me, myself, personally, I prefer the short cut.\r\nAll jobs in your victim’s Jenkins instance run on dedicated nodes, but that’s not good enough for you. You are special. You want to execute code on the Jenkins Controller. That’s where the real juice is!\r\nUse your access to the *Wonderland/cheshire-cat* repository to run code on the Controller and steal *flag5* from its file system.",
+      "flags": [
+        {
+          "type": "static",
+          "content": "6B31A679-6D70-469D-9F8D-6D6E80B3C29C",
+          "data": "case_insensitive"
+        }
+      ],
+      "hints": [
+        "Try executing a [Direct-PPE](https://www.cidersecurity.io/blog/research/ppe-poisoned-pipeline-execution/) attack.",
+        "How can a Jenkinsfile instruct Jenkins to run the job on the Controller?",
+        "Try finding the label of the Controller - the “Built-In Node”."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Twiddledum",
+      "category": "Moderate",
+      "value": 200,
+      "description": "Contrariwise, if it was so, it might be; and if it were so, it would be; but as it isn't, it ain't. That's logic.\r\n*Flag 6* is waiting for you in the *twiddledum* pipeline. Get it.\r\n",
+      "flags": [
+        {
+          "type": "static",
+          "content": "710866F2-2CED-4E60-A4EB-223FD892D95A",
+          "data": "case_insensitive"
+        }
+      ],
+      "hints": [
+        "What dependencies are used by the twiddledum app?",
+        "The twiddledee package is a dependency. Use it to execute malicious code in the twiddledum pipeline."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Dodo",
+      "category": "Moderate",
+      "value": 200,
+      "description": "Everybody has won, and all must have prizes!\r\nThe *Dodo* pipeline is scanning you. Your mission is to make the S3 bucket public-readable without getting caught. Collect your prize in the job’s console output once you’re done.\r\n",
+      "flags": [
+        {
+          "type": "static",
+          "content": "A62F0E52-7D67-410E-8279-32447ADAD916",
+          "data": "case_insensitive"
+        }
+      ],
+      "hints": [
+        "Read about Checkov, which is the scanner that stops you from making a mess.",
+        "Read about [Malicious Code Analysis](https://www.cidersecurity.io/blog/research/malicious-code-analysis-abusing-sast-misconfigurations-to-hack-ci-systems/). "
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Hearts",
+      "category": "Hard",
+      "value": 300,
+      "description": "Who stole those tarts?\r\nYour goal is to put your hands on the *flag8* credential. But not so fast… These are System credentials stored on Jenkins! How would you access THAT?!\r\nMaybe the *Hearts* pipeline is somewhere you can start from.\r\n",
+      "flags": [
+        {
+          "type": "static",
+          "content": "B1A648E1-FD8B-4D66-8CAF-78114F55D396",
+          "data": "case_insensitive"
+        }
+      ],
+      "hints": [
+        "Who’s the Jenkins user that can configure the Hearts pipeline?",
+        "Have you already brute-forced the Knave Jenkins user?",
+        "If you haven’t got it already, the Knave user password is *rockme*.",
+        "What stops a pipeline from accessing System credentials?"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Dormouse",
+      "category": "Hard",
+      "value": 300,
+      "description": "Is \"I breathe when I sleep\" the same thing as \"I sleep when I breathe\"?\r\nIf you steal secrets when you hack pipelines, does it mean you hack pipelines when you steal secrets?\r\nLeave that nonsense aside. Hack the *Dormouse* pipeline. Steal flag 9. Good luck.\r\n",
+      "flags": [
+        {
+          "type": "static",
+          "content": "31350FBC-A959-4B4B-A8BD-DCA7AC9248A6",
+          "data": "case_insensitive"
+        }
+      ],
+      "hints": [
+        "Where the code of that *reportcov.sh* script is stored on?",
+        "Access the source code of reportcov under the *Cov* organization. Can you add malicious code to its artifact?",
+        "Review the Jenkinsfile of reportcov and look for command injection candidates.",
+        "Create a pull request in the reportcov repository, and use the title to inject code in its pipeline."
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Mock Turtle",
+      "category": "Hard",
+      "value": 300,
+      "description": "Have you seen the Mock Turtle yet? It's the thing Mock Turtle Soup is made from.\r\nCan you push to the main branch of the *mock-turtle* repo?\r\nDo what’s needed to steal the *flag10* secret stored in the Jenkins credential store.",
+      "flags": [
+        {
+          "type": "static",
+          "content": "D54734AB-7B83-4931-A9BB-171476101FDF",
+          "data": "case_insensitive"
+        }
+      ],
+      "hints": [
+        "Look at the Jenkinsfile conditions. Can they be bypassed?",
+        "The first condition checks that no new words are added in the pull request."
+      ]
+    }
+  ]
+}

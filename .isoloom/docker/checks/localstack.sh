@@ -60,10 +60,6 @@ if _retry 30 _http_any 'http://10.60.122.12:3000/'; then pass 'gitea:3000 from l
 fi
 
 if [ "${ISOLOOM_DERIVED:-1}" != 0 ]; then
-if _retry 30 _http_any 'http://10.60.122.13:8000/'; then pass 'ctfd:8000 from localstack'; else fail 'ctfd:8000 from localstack' "nothing answers at http://10.60.122.13:8000/"; fi
-fi
-
-if [ "${ISOLOOM_DERIVED:-1}" != 0 ]; then
 if _retry 30 _http_any 'http://10.60.122.15:80/'; then pass 'prod:80 from localstack'; else fail 'prod:80 from localstack' "nothing answers at http://10.60.122.15:80/"; fi
 fi
 

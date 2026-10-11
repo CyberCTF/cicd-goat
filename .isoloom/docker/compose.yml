@@ -18,6 +18,8 @@ services:
     networks:
       lab:
         ipv4_address: 10.60.122.10
+    environment:
+      CTF_FLAG_CHESHIRE_CAT: ${CTF_FLAG_CHESHIRE_CAT:-}
     ports:
     - ${ISOLOOM_PUBLISH_ADDRESS:-127.0.0.1}:${ISOLOOM_PUBLISH_FIXED:+8080}:8080
     healthcheck:
@@ -102,36 +104,6 @@ services:
         condition: service_completed_successfully
     labels:
       isoloom.service.gitea: http:3000
-      isoloom.managed: 'true'
-      isoloom.environment: cicd-goat
-    restart: unless-stopped
-  ctfd:
-    image: cidersecurity/goat-ctfd:1.2.7@sha256:f47accf01bf1781a504cccdbedafbc3cdb46ae1bdd2a9c6e3b135c9a24feaaac
-    platform: linux/amd64
-    hostname: ctfd
-    networks:
-      lab:
-        ipv4_address: 10.60.122.13
-    ports:
-    - ${ISOLOOM_PUBLISH_ADDRESS:-127.0.0.1}:${ISOLOOM_PUBLISH_FIXED:+8000}:8000
-    healthcheck:
-      test:
-      - CMD
-      - /.isoloom-probe/busybox
-      - sh
-      - -c
-      - /.isoloom-probe/busybox nc -z -w 2 127.0.0.1 8000
-      interval: 5s
-      timeout: 3s
-      retries: 60
-      start_period: 10s
-    volumes:
-    - isoloom-probe-amd64:/.isoloom-probe:ro
-    depends_on:
-      isoloom-probe-amd64:
-        condition: service_completed_successfully
-    labels:
-      isoloom.service.ctfd: http:8000
       isoloom.managed: 'true'
       isoloom.environment: cicd-goat
     restart: unless-stopped
@@ -300,8 +272,6 @@ services:
         condition: service_healthy
       gitea:
         condition: service_healthy
-      ctfd:
-        condition: service_healthy
       localstack:
         condition: service_healthy
       prod:
@@ -329,8 +299,6 @@ services:
       jenkins-agent:
         condition: service_healthy
       gitea:
-        condition: service_healthy
-      ctfd:
         condition: service_healthy
       localstack:
         condition: service_healthy
@@ -360,8 +328,6 @@ services:
         condition: service_healthy
       gitea:
         condition: service_healthy
-      ctfd:
-        condition: service_healthy
       localstack:
         condition: service_healthy
       prod:
@@ -389,38 +355,6 @@ services:
       jenkins-agent:
         condition: service_healthy
       gitea:
-        condition: service_healthy
-      ctfd:
-        condition: service_healthy
-      localstack:
-        condition: service_healthy
-      prod:
-        condition: service_healthy
-      gitlab:
-        condition: service_healthy
-      docker:
-        condition: service_healthy
-    labels:
-      isoloom.managed: 'true'
-      isoloom.environment: cicd-goat
-  isoloom-check-ctfd:
-    image: curlimages/curl:8.11.1
-    profiles:
-    - check
-    entrypoint:
-    - /bin/sh
-    - /isoloom/run.sh
-    volumes:
-    - ./checks/ctfd.sh:/isoloom/run.sh:ro
-    network_mode: service:ctfd
-    depends_on:
-      jenkins-server:
-        condition: service_healthy
-      jenkins-agent:
-        condition: service_healthy
-      gitea:
-        condition: service_healthy
-      ctfd:
         condition: service_healthy
       localstack:
         condition: service_healthy
@@ -450,8 +384,6 @@ services:
         condition: service_healthy
       gitea:
         condition: service_healthy
-      ctfd:
-        condition: service_healthy
       localstack:
         condition: service_healthy
       prod:
@@ -479,8 +411,6 @@ services:
       jenkins-agent:
         condition: service_healthy
       gitea:
-        condition: service_healthy
-      ctfd:
         condition: service_healthy
       localstack:
         condition: service_healthy
@@ -510,8 +440,6 @@ services:
         condition: service_healthy
       gitea:
         condition: service_healthy
-      ctfd:
-        condition: service_healthy
       localstack:
         condition: service_healthy
       prod:
@@ -539,8 +467,6 @@ services:
       jenkins-agent:
         condition: service_healthy
       gitea:
-        condition: service_healthy
-      ctfd:
         condition: service_healthy
       localstack:
         condition: service_healthy
@@ -571,8 +497,6 @@ services:
       jenkins-agent:
         condition: service_healthy
       gitea:
-        condition: service_healthy
-      ctfd:
         condition: service_healthy
       localstack:
         condition: service_healthy

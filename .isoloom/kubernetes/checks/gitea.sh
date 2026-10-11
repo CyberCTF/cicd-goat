@@ -56,10 +56,6 @@ if _retry 30 _tcp 'jenkins-agent' 22; then pass 'jenkins-agent:22 from gitea'; e
 fi
 
 if [ "${ISOLOOM_DERIVED:-1}" != 0 ]; then
-if _retry 30 _http_any 'http://ctfd:8000/'; then pass 'ctfd:8000 from gitea'; else fail 'ctfd:8000 from gitea' "nothing answers at http://ctfd:8000/"; fi
-fi
-
-if [ "${ISOLOOM_DERIVED:-1}" != 0 ]; then
 if _retry 30 _http_any 'http://localstack:4566/'; then pass 'localstack:4566 from gitea'; else fail 'localstack:4566 from gitea' "nothing answers at http://localstack:4566/"; fi
 fi
 

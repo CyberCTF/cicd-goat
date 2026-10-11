@@ -1,6 +1,6 @@
 #!/bin/sh
 # CI/CD Goat's setup has finished: the challenge repositories exist in Gitea (Wonderland
-# organization) and GitLab (setup done, alice's projects), and CTFd lists the challenges to alice.
+# organization) and GitLab (setup done, alice's projects), and Jenkins answers.
 set -u
 get() { curl -sS --max-time 20 "$@" 2>/dev/null; }
 get http://gitea:3000/api/v1/repos/search?limit=50 -u thealice:thealice | grep -q '"full_name"' || { echo "gitea repositories"; exit 1; }

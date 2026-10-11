@@ -1,7 +1,7 @@
 {
   "title": "CI/CD Goat",
   "description": "A deliberately vulnerable CI/CD environment by Cider Security: eleven challenges against real Jenkins, Gitea and GitLab pipelines, covering the OWASP Top 10 CI/CD risks such as poisoned pipeline execution, dependency chain abuse and pipeline-based access controls.",
-  "question": "Capture the flags of the challenges listed in CTFd.",
+  "question": "Solve the CI/CD Goat challenges listed for this lab: each one ends with a flag stolen from Jenkins, Gitea or GitLab.",
   "category": "MISC",
   "difficulty": 3,
   "evidence_kind": "SECRET"

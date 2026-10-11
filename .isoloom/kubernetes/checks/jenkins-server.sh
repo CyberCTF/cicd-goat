@@ -52,10 +52,6 @@ if _retry 30 _http_any 'http://gitea:3000/'; then pass 'gitea:3000 from jenkins-
 fi
 
 if [ "${ISOLOOM_DERIVED:-1}" != 0 ]; then
-if _retry 30 _http_any 'http://ctfd:8000/'; then pass 'ctfd:8000 from jenkins-server'; else fail 'ctfd:8000 from jenkins-server' "nothing answers at http://ctfd:8000/"; fi
-fi
-
-if [ "${ISOLOOM_DERIVED:-1}" != 0 ]; then
 if _retry 30 _http_any 'http://localstack:4566/'; then pass 'localstack:4566 from jenkins-server'; else fail 'localstack:4566 from jenkins-server' "nothing answers at http://localstack:4566/"; fi
 fi
 
