@@ -23,54 +23,59 @@ networks:
 machines:
   jenkins-server:
     networks: { lab: 10 }
-    services:
-      - { port: 8080, name: jenkins, http: true, publish: 8080 }
-      - { port: 50000, name: jenkins-agents }
-    inputs: [CTF_FLAG_CHESHIRE_CAT]   # written to flag5.txt by the overlay's entrypoint
-    docker:
+    ports:
+      jenkins: { port: 8080, protocol: http, publish: 8080 }
+      jenkins-agents: { port: 50000 }
+    files:
+      # Cheshire Cat's flag5, delivered at each start; the overlay entrypoint copies it to
+      # /var/jenkins_home/flag5.txt. Without the input upstream's flag.
+      - path: /run/lab/flag5
+        input: CTF_FLAG_CHESHIRE_CAT
+        mode: "0444"
+    app:
       build: build/jenkins-server
   jenkins-agent:
     networks: { lab: 11 }
-    services: [{ port: 22, name: ssh }]
-    docker:
+    ports: { ssh: { port: 22 } }
+    app:
       build: build/jenkins-agent
   gitea:
     networks: { lab: 12 }
-    services: [{ port: 3000, name: gitea, http: true, publish: 3000 }]
-    docker:
+    ports: { gitea: { port: 3000, protocol: http, publish: 3000 } }
+    app:
       image: cidersecurity/goat-gitea:1.2.7@sha256:c4832d01cae610a5679b3d1bf6daaccf7447700624de0730d821fe64e71b5b3a
   localstack:
     networks: { lab: 14 }
-    services: [{ port: 4566, name: localstack, http: true }]
-    docker:
+    ports: { localstack: { port: 4566, protocol: http } }
+    app:
       image: localstack/localstack:3.0.2@sha256:e606c4421419030b12d63a59f1211f57f5b0fbf7e9ce769e6250ee62ff4f9293
   prod:
     networks: { lab: 15 }
     privileged: true
-    services:
-      - { port: 80, name: web, http: true, publish: 8008 }
-      - { port: 22, name: ssh, publish: 2222 }
-    docker:
+    ports:
+      web: { port: 80, protocol: http, publish: 8008 }
+      ssh: { port: 22, publish: 2222 }
+    app:
       image: cidersecurity/goat-prod:1.2.7@sha256:b0678a9ba9bb17d44ab0714213222af68acf620eea873acb4e8e8ccaf1dbb879
   gitlab:
     networks: { lab: 16 }
     shm_size: 256m
-    services:
-      - { port: 80, name: gitlab, http: true, publish: 4000 }
-      - { port: 5050, name: registry, publish: 5050 }
-    docker:
+    ports:
+      gitlab: { port: 80, protocol: http, publish: 4000 }
+      registry: { port: 5050, publish: 5050 }
+    app:
       build: build/gitlab
   gitlab-runner:
     networks: { lab: 17 }
     privileged: true
     shm_size: 256m
-    docker:
+    app:
       image: cidersecurity/goat-gitlab-runner:1.2.7@sha256:c1d13ac1c94ead37d514860bf8a1b0dff8bb1070b648b97ee47bde37fc8d9ccc
   docker:
     networks: { lab: 18 }
     privileged: true
-    services: [{ port: 2375, name: docker-api }]
-    docker:
+    ports: { docker-api: { port: 2375 } }
+    app:
       build: build/docker
 
 # No memory limits, as upstream; Jenkins' heap and GitLab's Puma workers are capped in their
@@ -85,6 +90,6 @@ checks:
 
 message: |
   CI/CD Goat is starting (allow up to 15 minutes for GitLab). The challenges are the lab's
-  objectives. Hack Jenkins (http://localhost:{{ machines.jenkins-server.services.0.publish }}/, alice / alice),
-  Gitea (http://localhost:{{ machines.gitea.services.0.publish }}/, thealice / thealice) and
-  GitLab (http://localhost:{{ machines.gitlab.services.0.publish }}/, alice / ali12345).
+  objectives. Hack Jenkins ({{ machines.jenkins-server.ports.jenkins.url }}, alice / alice),
+  Gitea ({{ machines.gitea.ports.gitea.url }}, thealice / thealice) and
+  GitLab ({{ machines.gitlab.ports.gitlab.url }}, alice / ali12345).
