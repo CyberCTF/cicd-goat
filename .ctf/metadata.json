@@ -4,5 +4,6 @@
   "question": "Solve the CI/CD Goat challenges listed for this lab: each one ends with a flag stolen from Jenkins, Gitea or GitLab.",
   "category": "MISC",
   "difficulty": 3,
+  "launch_minutes": 40,
   "evidence_kind": "SECRET"
 }
